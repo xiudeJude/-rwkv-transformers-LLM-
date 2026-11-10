@@ -539,6 +539,13 @@ export function App() {
 
       const pipeline = new SmoothRenderPipeline({
         onRenderToken: (item, metric) => {
+          // The backend sends a final empty marker with the same step as the
+          // last real token. Do not add it to the visible token stream.
+          if (item.token === '' && item.token_id === -1) {
+            setCurrentStep(item.step);
+            setLatestMetric(metric);
+            return;
+          }
           // rAF consumed a token
           setGeneratedText((prev) => prev + item.token);
           setTokenList((prev) => [...prev, { step: item.step, token: item.token }]);
@@ -599,7 +606,7 @@ export function App() {
           }
         },
         onMetricsUpdate: (allMetrics) => {
-          setTimingMetrics([...allMetrics]);
+          setTimingMetrics(allMetrics.filter((metric) => metric.token !== ''));
         },
         onFinish: () => {
           setStreamStatus('finished');
@@ -1334,8 +1341,8 @@ export function App() {
                     </tr>
                   </thead>
                   <tbody>
-                    {timingMetrics.slice(-20).map((m) => (
-                      <tr key={m.step} className="border-b border-slate-900/60 hover:bg-slate-900/50">
+                    {timingMetrics.slice(-20).map((m, index) => (
+                      <tr key={`${m.step}-${index}`} className="border-b border-slate-900/60 hover:bg-slate-900/50">
                         <td className="py-0.5 px-2 text-slate-400">{m.step}</td>
                         <td className="py-0.5 px-2 text-sky-300 font-bold">
                           {m.token.replace(/\n/g, '\\n').replace(/ /g, '␣')}
@@ -1382,9 +1389,9 @@ export function App() {
           <div className="bg-slate-950 rounded-lg p-4 font-mono text-sm leading-relaxed border border-slate-800 min-h-[90px] max-h-56 overflow-y-auto">
             <span className="text-slate-500">{prompt}</span>
             {tokenList.length > 0 ? (
-              tokenList.map((t) => (
+              tokenList.map((t, index) => (
                 <span
-                  key={t.step}
+                  key={`${t.step}-${index}`}
                   onClick={() => handleTokenClick(t.step)}
                   className={`cursor-pointer px-0.5 rounded transition-all inline-block ${
                     inspectedStep === t.step
