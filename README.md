@@ -420,7 +420,7 @@ curl -s "http://127.0.0.1:8000/api/model/info?model_type=rwkv"
 ### 3. 演进链路与证据
 
 - **AI 对话历史**：36 轮 / 2,353 次工具调用（Antigravity 23 轮 + OpenCode 13 轮）
-- **Git 提交**：80 次细粒度提交，初始提交仅含 LICENSE
+- **Git 提交**：86 次细粒度提交，初始提交仅含 LICENSE
 - **提交 ↔ 对话映射**：见[技术文档](docs/技术文档.pdf)第 6.3 节
 - **核心 Prompt 链**：KV-Cache 增量推理、Level 2 78ms→8ms、瀑布图渲染修复、ModelAdapter 架构升级
 - **技术文档**：[docs/技术文档.pdf](docs/技术文档.pdf)（22 页）
