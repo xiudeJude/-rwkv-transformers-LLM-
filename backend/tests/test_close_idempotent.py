@@ -58,8 +58,27 @@ def test_close_does_not_break_live_session_contract():
     print("  -> legacy keys (status, session_id) preserved", flush=True)
 
 
+def test_rwkv_close_three_consecutive_calls():
+    """Three consecutive RWKV close calls must all return 200 and already_closed=true."""
+    print("[4] RWKV close called three times consecutively...", flush=True)
+    client = TestClient(app)
+
+    for attempt in range(1, 4):
+        resp = client.post(f"/api/rwkv/session/{GHOST_ID}/close")
+        assert resp.status_code == 200, (
+            f"Call {attempt}: expected 200, got {resp.status_code}: {resp.text}"
+        )
+        body = resp.json()
+        assert body["status"] == "closed"
+        assert body["already_closed"] is True, (
+            f"Call {attempt}: expected already_closed=true, got {body['already_closed']}"
+        )
+        print(f"  -> call {attempt}: 200 with already_closed=true", flush=True)
+
+
 if __name__ == "__main__":
     test_transformer_close_is_idempotent()
     test_rwkv_close_is_idempotent()
     test_close_does_not_break_live_session_contract()
+    test_rwkv_close_three_consecutive_calls()
     print("\nAll idempotent-close tests passed.", flush=True)
